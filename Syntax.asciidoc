@@ -1,0 +1,21 @@
+To create a tutorial you have to use the following asciidoc syntax in playbooks/*/index.asciidoc:
+
+
+----
+= Headline
+====
+Description
+====
+
+Instructions for the step 1
+[step]
+--
+functionName1(parameters)
+--
+
+Instructions for the step 2
+[step]
+--
+functionName2(parameters)
+--
+----
