@@ -5,6 +5,18 @@ In this section we will describe how you can implement your own tutorials.
 ### How to create a playbook
 
 ### How to create your own command
+To create a new command you can use in your playbooks, you have to implement a new function for this command in all runner class you want to support this command. If you want to use the command only in katacoda tutorials for example, you have to implement the function only in the katacoda runner class.
+
+The new method must match the following syntax: 'run' + name of the command. The first letter after 'run' has to be in upper case letters.
+```
+runYourCommand(step: Step, command: Command): RunResult {
+    ...your code...
+    let result = new RunResult();
+    result.returnCode = 1;
+    return result;
+}
+```
+With the RunResult object you can return a value after the function has executed. You can check this result in the assertions for example and verify if the method has executed properly.
 
 ### How to create an assertion
 
@@ -30,5 +42,4 @@ public yourAssertionCode(): Assertions {
     }
 ```
 If you want to pass arguments to this method, you have to do this in the header of the 'run' method and in the call of the method.
-
 
