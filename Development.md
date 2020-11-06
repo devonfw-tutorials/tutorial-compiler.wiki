@@ -24,6 +24,7 @@ Instructions for the step 2
 functionName2(parameters)
 --
 ```
+To generate the tutorial you have to start the build script (buildRun.ps1 or buildRun.sh).
 
 ### How to create your own command
 To create a new command you can use in your playbooks, you have to implement a new function for this command in all runner class you want to support this command. If you want to use the command only in katacoda tutorials for example, you have to implement the function only in the katacoda runner class.
