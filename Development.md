@@ -38,7 +38,17 @@ runYourCommand(step: Step, command: Command): RunResult {
     return result;
 }
 ```
-With the RunResult object you can return a value after the function has executed. You can check this result in the assertions for example and verify if the method has executed properly.
+With the RunResult object you can return a value after the function has executed. You can check this result in an assertion function and verify if the method has executed properly.
+
+The assert method has to match the same naming conventions as the run method (except the 'assert' at the beginning) and is located in the same runner class. The RunResult object of the run method is passed to this method as a parameter. 
+```
+async assertYourCommand(step: Step, command: Command, result: RunResult) {
+    new Assertions()
+        .yourFirstAssertion(result)
+        .yourSecondAssertion(result);
+}
+```
+You can use multiple assertions to check the result. How you create such a assertion is described in the section below.
 
 ### How to create an assertion
 
