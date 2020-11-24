@@ -3,28 +3,8 @@
 In this section we will describe how you can implement your own tutorials.
 
 ### How to create a playbook
-To create a tutorial you have to use the following asciidoc syntax in playbooks/*/index.asciidoc:
-
-
-```
-= Headline
-====
-Description
-====
-
-Instructions for the step 1
-[step]
---
-functionName1(parameters)
---
-
-Instructions for the step 2
-[step]
---
-functionName2(parameters)
---
-```
-To generate the tutorial you have to start the build script (buildRun.ps1 or buildRun.sh).
+The playbooks for the tutorial-compiler are contained in the tutorials repository. There you will find a description of how to create your own playbook.
+https://github.com/devonfw-forge/tutorials/wiki/Developement
 
 ### How to create your own command
 To create a new command you can use in your playbooks, you have to implement a new function for this command in all runner class you want to support this command. If you want to use the command only in katacoda tutorials for example, you have to implement the function only in the katacoda runner class.
