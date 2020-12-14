@@ -29,7 +29,6 @@ installCobiGen()
 2. The numbers that represent the templates that CobiGen uses to generate code: int array
 #### example
 cobiGenJava("path/to/java/file/MyEntity.java",[1,3,5,6,8])
-
 ***
 
 ### createDevon4jProject
