@@ -2,16 +2,19 @@
 The following functions are already implemented:
 * installDevonIde
 * installCobiGen
-* createProject
 * cobiGenJava
+* createDevon4jProject
+* buildJava
+* createFile
 
 ***
 
-### installDevonIde
+### installDevonfwIde
 #### parameter
 1. The tools you want to install within the devonfw ide: string array
+2. Optional: The version of the ide to install
 #### example
-installDevonfwIde(["java","mvn"])
+installDevonfwIde(["java","mvn"], "2020.08.001")
 
 ***
 
@@ -29,6 +32,7 @@ installCobiGen()
 2. The numbers that represent the templates that CobiGen uses to generate code: int array
 #### example
 cobiGenJava("path/to/java/file/MyEntity.java",[1,3,5,6,8])
+
 ***
 
 ### createDevon4jProject
@@ -36,5 +40,23 @@ cobiGenJava("path/to/java/file/MyEntity.java",[1,3,5,6,8])
 1. The project name
 #### example 
 createDevon4jProject("cobigenexample")
+
+***
+
+### buildJava
+#### parameter 
+1. The project directory
+2. Indicator whether tests should be run
+#### example 
+buildJava("cobigenexample", true)
+
+***
+
+### createFile
+#### parameter 
+1. Path of the file to be created (relative path to the workspace directory)
+2. (Optional) Path of the file to get the content from. Relative to the playbook directory
+#### example 
+createFile("cobigenexample/core/src/main/java/com/example/application/cobigenexample/customermanagement/dataaccess/api/CustomerEntity.java", "files/CustomerEntity.java")
 
 ***
