@@ -96,6 +96,7 @@ changeFile("cobigenexample/core/src/main/java/com/example/application/cobigenexa
 ##### Path of the file to get the content from or a string, that should be inserted.
 If you want to add content from a file: 
 {"file": "[path]"}
+
 If you want to add a string to a file: 
 {"content": "[string]"}
 ##### Name of the placeholder
