@@ -1,6 +1,8 @@
 # Development
 
 In this section we will describe how you can implement your own tutorials.
+Learn more about the file system and where you can add your commands in 
+https://github.com/devonfw-forge/tutorials/wiki/Structure
 
 ### How to create a playbook
 The playbooks for the tutorial-compiler are contained in the tutorials repository. There you will find a description of how to create your own playbook.
@@ -11,7 +13,7 @@ To create a new command you can use in your playbooks, you have to implement a n
 
 The new method must match the following syntax: 'run' + name of the command. The first letter after 'run' has to be in upper case letters.
 ```
-runYourCommand(runCommand: RunCommand): RunResult {
+runYourCommand(runCommand: RunCommand): RunResult
     ...your code...
     let result = new RunResult();
     result.returnCode = 1;
@@ -54,4 +56,29 @@ public yourAssertionCode(): Assertions {
     }
 ```
 If you want to pass arguments to this method, you have to do this in the header of the 'run' method and in the call of the method.
+
+## Choose the tutorial and the environment
+
+### Environment 
+flag: '-e'
+value: 
+    * katacoda 
+    * test_console
+    * test_vscode
+    * wiki_eclipse
+    * wiki_vscode
+
+If you don't pass environment arguments to the file, it will run the playbooks on all environments.
+
+#### example 
+'bash localBuildRun.sh -e katacoda -e console'
+
+### Playbook
+flag: '-p'
+value: foldername of the tutorial 
+
+If you don't pass playbook arguments to the file, it will run all playbooks, that are in the folder 'tutorials'.
+
+#### example
+'bash localBuildRun.sh -p cobigen-cli'
 
