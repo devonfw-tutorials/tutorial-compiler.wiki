@@ -62,11 +62,13 @@ You can copy the whole folder and add it to your katacoda repository.
 ## Working directory
 
 **Console**
+
     |-- tutorial-compiler
         |--build
             |--working
 
 **Katacoda**
+
     |-- root
 
 The working directory is the start directory of each runner.  
