@@ -1,29 +1,31 @@
 ## Functions 
 The following functions are already implemented:
-* installDevonfwIde
-* restoreDevonfwIde
-* restoreWorkspace
-* changeWorkspace
-* installCobiGen
-* cobiGenJava
-* createDevon4jProject
-* buildJava
-* createFile
-* changeFile
-* createFolder
-* cloneRepository
-* runServerJava
-* buildNg
-* npmInstall
-* dockerCompose
-* downloadFile
-* nextKatacodaStep
-* adaptTemplatesCobiGen
-* createDevon4ngProject
+* [installDevonfwIde](#installDevonfwIde)
+* [restoreDevonfwIde](#restoreDevonfwIde)
+* [restoreWorkspace](#restoreWorkspace)
+* [changeWorkspace](#changeWorkspace)
+* [executeCommand](#executeCommand)
+* [installCobiGen](#installCobiGen)
+* [cobiGenJava](#cobiGenJava)
+* [createDevon4jProject](#createDevon4jProject)
+* [buildJava](#buildJava)
+* [createFile](#createFile)
+* [changeFile](#changeFile)
+* [createFolder](#createFolder)
+* [cloneRepository](#cloneRepository)
+* [runServerJava](#runServerJava)
+* [buildNg](#buildNg)
+* [npmInstall](#npmInstall)
+* [dockerCompose](#dockerCompose)
+* [downloadFile](#downloadFile)
+* [nextKatacodaStep](#nextKatacodaStep)
+* [adaptTemplatesCobiGen](#adaptTemplatesCobiGen)
+* [createDevon4ngProject](#createDevon4ngProject)
+* [addSetupScript](#addSetupScript)
 
 ***
 
-### installDevonfwIde
+### installDevonfwIde <a name="installDevonfwIde"></a>
 #### parameter
 1. The tools you want to install within the devonfw ide: string array
 2. Optional: The version of the ide to install
@@ -32,7 +34,7 @@ installDevonfwIde(["java","mvn"], "2020.08.001")
 
 ***
 
-### restoreDevonfwIde
+### restoreDevonfwIde <a name="restoreDevonfwIde"></a>
 #### parameter
 1. The tools you want to install within the devonfw ide: string array
 2. Optional: The version of the ide to install
@@ -42,11 +44,9 @@ restoreDevonfwIde(["java","mvn"], "2020.08.001")
 In the Katacoda environment the installation of the devonfw IDE is executed in a startup script.
 ***
 
-### restoreWorkspace 
+### restoreWorkspace <a name="restoreWorkspace"></a>
 #### parameter
-1. (Optional): 
-    * Name of the workspace repository {"workspace": string} (Default is the playbook-name)
-    * local workspace {"local": boolean} (Default is false)
+1. (Optional) Name of the workspace repository {"workspace": string} (Default is the playbook-name)
 
 #### arguments 
 **User**(Optional)
@@ -82,26 +82,75 @@ will run "git clone https://github.com/[GitHub-name]/[playbook-name]" and checko
     **example**
     "workspace-devon4ng" -> {"workspace" : "devon4ng"}
 
-**local** 
-    You can use a local repository as workspace in your tutorial.
-    Clone the forked repository next to the tutorial-compiler folder and set the "local"-parameter to true {"local": true}
-    
+**local repository**
+    You can use a local repository as workspace in the console environment for your tutorial. 
+    Clone the forked repository next to the tutorial-compiler folder. Before cloning the GitHub repository, the console runner will always check, if there is a 'workspace-[name]'-folder next to the tutorial compiler first, and will use it instead. 
+
+    Keep in mind, that it is a feature only implemented in the console environment. Other runners will clone the environment from GitHub.  
+
     |--tutorial-compiler
     |--tutorials 
     |--workspace-devon4ng
 
-### changeWorkspace
+**workspace directory**
+
+    If you call 'restoreDevonfwIde' or 'installDevonfwIde' before the 'restoreWorkspace'-function the workspace directory remains: 
+
+        `'/root/workspaces/main'`
+
+    If you don't call them, the workspace is changed to:
+
+        `'/root/workspaces'`
+
+    
+Learn more about the workspace directory and working directory on [Structure](https://github.com/devonfw-tutorials/tutorial-compiler/wiki/Structure)
+
+        
+### changeWorkspace <a name="changeWorkspace"></a>
 #### parameter
 1. path to a new workspace (relative to working directory)
 #### example 
 changeWorkspace("devonfw/workspaces/project")
 will set the workspace directory to "[working directory]/devonfw/workspaces/project"
 
-Learn more about the workspace directory and working direktory on [Structure](https://github.com/devonfw-forge/tutorial-compiler/wiki/Structure)
+Learn more about the workspace directory and working directory on [Structure](https://github.com/devonfw-tutorials/tutorial-compiler/wiki/Structure)
+
+### executeCommand <a name="executeCommand"></a>
+#### parameter 
+1. The command that will be executed on Windows
+2. The command that will be executed on Linux
+3. Json-object with optional fields
+   * (Optional) Directory where the command will be executed, if not in current directory (relative to workspace){"dir": string}
+   * (Optional) Synchronous or asynchronous process. Use asynchronous when starting a server. Default is synchronous. {"asynchronous": boolean}
+   * (Optional) Array of arguments {"args": string[]}
+4. Assert information needed if you start a server to check server availability. Only required when you start a asynchronous server. 
+
+#### Commands
+It is needed to pass a command for Windows and also for Linux-based systems because both systems will always be tested.
+
+##### Assertion information
+startupTime = Time in seconds to wait before checking if the server is running
+port: Port on which the server is running
+path: The URL path on which is checked if the server is running
+interval: The availability of the server is checked in the given interval
+* (Required) port: will throw error if no port is given.
+* (Optional) path: subpath which should be pinged, i.e: if localhost:8081/jumpthequeue should be checked path should be "jumpthequeue". DEFAULT: ""
+* (Optional) interval: interval in seconds in which the server should be pinged until it is available or timeouted. DEFAULT: 5 seconds
+* (Optional) startupTime: seconds until a timeout will occur and an error will be thrown. DEFAULT: 10 minutes
+
+#### example
+
+executeCommand("node", "node" ,{"args": ["-v"]})
+Will create a command for executing node -v .
+
+executeCommand("somePollingScript.ps1","bash somePollingScript.sh", {"dir": "data/setup","asynchronous": true, "args": ["--params 5"]})
+Will create a command to execute the script in the directory with the parameter --params 5 and in a new terminal.
+
+executeCommand("someServerScript.ps1","bash someServerScript.sh", {"asynchronous": true, "args":["-port 8080"] },{"port":8080 , "startupTime": 20, "path": "some/path/", "interval": 2})
+Starting a server in a new terminal. You have to specify the port for testing, the other parameters are optional. The startupTime can specify how long the runner will wait for a response from the server process and with interval you can set the frequenzy for the server testing. The path is the subpath from your server that should be reached.
 
 
-
-### installCobiGen
+### installCobiGen <a name="installGobiGen"></a>
 #### parameter
 * No parameters
 #### example
@@ -109,7 +158,7 @@ installCobiGen()
 
 ***
 
-### cobiGenJava
+### cobiGenJava <a name="cobiGenJava"></a>
 #### parameter
 1. The path to the java file you want to generate code for: string
 2. The numbers that represent the templates that CobiGen uses to generate code: int array
@@ -126,15 +175,16 @@ cobiGenJava("path/to/java/file/MyEntity.java",[1,3,5,6,8])
 
 ***
 
-### createDevon4jProject
+### createDevon4jProject <a name="createDevon4jProject"></a>
 #### parameter 
-1. The project name
+1. The base package name
 #### example 
-createDevon4jProject("cobigenexample")
+createDevon4jProject("com.mycustomer.myapplication")
+
 
 ***
 
-### buildJava
+### buildJava <a name="buildJava"></a>
 #### parameter 
 1. The project directory
 2. (Optional) Indicator whether tests should be run. Default is false.
@@ -143,7 +193,7 @@ buildJava("cobigenexample", true)
 
 ***
 
-### createFile
+### createFile <a name="createFile"></a>
 #### parameter 
 1. Path of the file to be created (relative path to the workspace directory)
 2. (Optional) Path of the file to get the content from. Relative to the playbook directory
@@ -152,12 +202,13 @@ createFile("cobigenexample/core/src/main/java/com/example/application/cobigenexa
 
 ***
 
-### changeFile
+### changeFile <a name="changeFile"></a>
 #### parameter 
 1. Path of the file to be changed (relative path to the workspace directory)
 2. 
- *  Path of the file to get the content from or a string, that should be inserted.
+ *  Path of the file to get the content from or a string, that should be inserted.(relative path to the playbook directory)
  * (Optional) Name of a placeholder 
+ * (Optional) Line number where u want to insert your code. (Possible lines are: 1...n+1 for N = number of existing lines. File cant be empty) 
 #### example 
 changeFile("cobigenexample/core/src/main/java/com/example/application/cobigenexample/customermanagement/dataaccess/api/CustomerEntity.java", { "file": "files/Placeholder.java", "placeholder": "private static final long serialVersionUID = 1L;" })
 #### details
@@ -168,21 +219,31 @@ If you want to add a string to a file:
 {"content": "[string]"}
 If you want to add different contents for the katacoda and console runner, then use the properties "fileConsole" and "fileKatacoda" or "contentConsole" and "contentKatacoda":
 {"fileConsole": "[pathToConsoleFile]", "fileKatacoda": "[pathToKatacodaFile]"}
-##### Name of the placeholder
-If you want to insert content into your code between two existing lines, take the previous line as your placeholder. Add your placeholder into the new file or string, otherwise it will be replaced entirely.
+If you want to insert some content at a specific line, then use "lineNumber" and dont use a placeholder: 
+{"lineNumber": "[Line]"}
 
 example:{...,"placeholder": "private int age;"}
 | Before | Content or File | After |
 | --- | --- | --- |
 |<p>private int age;<br><br>public String getFirstname() {<br>return firstname;<br>}<br></p>|<p>private int age;<br><br>private String company;<br>public String getCompany() {<br>return firstname;<br>}<br>public void setCompany(String company) {<br>this.company = company;<br>}</p>|<p>private int age;<br><br>private String company;<br>public String getCompany() {<br>return firstname;<br>}<br>public void setCompany(String company) {<br>this.company = company;<br><br>public String getFirstname() {<br>return firstname;<br>}<br></p>|
 
+
+##### Prerequisite
+The usage of the line number function requires having VSCode installed on your System. Not having VSCode installed will not create any output for Katacoda.
+
+##### Name of the placeholder
+If you want to insert content into your code between two existing lines, take the previous line as your placeholder or use the option to insert at a line number. Add your placeholder into the new file or string, otherwise it will be replaced entirely.
+
+
 A placeholder is optional. If you do not define a placeholder, the content in the existing file will be simply replaced by the new content.
 
 Please try not to use custom placeholders. Keep in mind that you might want to build the project before changing them. Custom placeholders with a comment-syntax (e.g. "//PLACEHOLDER") will be removed by the console-environment and others might cause errors.
 
+The option to insert at a linenumber uses a placeholder inserted by a script and just adds it at the step you also insert the content. 
+
 ***
 
-### createFolder
+### createFolder <a name="createFolder"></a>
 #### parameter 
 1. Path of the folder to be created, relative to the workspace directory. Subdirectories are also created.
 #### example 
@@ -190,21 +251,21 @@ createFolder("directoryPath/subDirectory")
 
 ***
 
-### cloneRepository
+### cloneRepository <a name="cloneRepository"></a>
 #### parameter 
 1. Path into which the repository is to be cloned, relative to workspace.
 2. Git repository URL
 #### example 
-cloneRepository("", "https://github.com/devonfw-forge/tutorial-compiler.git")
+cloneRepository("", "https://github.com/devonfw-tutorials/tutorial-compiler.git")
 Repository will be cloned directly into the workspace directory.
 
-cloneRepository("devonfw-forge", "https://github.com/devonfw-forge/tutorial-compiler.git")
-Repository will be cloned into a newly created subdirectory devonfw-forge.
+cloneRepository(devonfw-tutorials", "https://github.com/devonfw-tutorials/tutorial-compiler.git")
+Repository will be cloned into a newly created subdirectory devonfw-tutorials.
 
 ***
 
 
-### runServerJava
+### runServerJava <a name="runServerJava"></a>
 #### parameter 
 1. Path to the server directory within the java project.
 2. Assertion information. Only needed for the console runner to check if the server was started properly.
@@ -219,7 +280,7 @@ path: The URL path on which is checked if the server is running
 If the tutorial should be tested on the console environment, you have to specify a port.
 ***
 
-### npmInstall
+### npmInstall <a name="npmInstall"></a>
 #### parameter 
 1. Path to the project where the dependencies from the package.json file are to be installed.
 2. Json-object: Name of a package, global or local installation, or array of npm arguments
@@ -235,7 +296,7 @@ will run 'npm install' in the directory 'my-thai-star/angular'
 
 ***
 
-### dockerCompose
+### dockerCompose <a name="dockerCompose"></a>
 #### parameter 
 1. Path to the directory where the docker-compose.yml file is located, relative to workspace.
 2. Assertion information. Only needed for the console runner to check if the server was started properly.
@@ -250,7 +311,7 @@ path: The URL path on which is checked if the server is running
 If the tutorial should be tested on the console environment, you have to specify a port.
 ***
 
-### downloadFile
+### downloadFile <a name="downloadFile"></a>
 #### parameter 
 1. URL of the file to be downloaded.
 2. Name of file.
@@ -260,7 +321,7 @@ downloadFile("https://bit.ly/2BCkFa9", "file", "downloads")
 
 ***
 
-### buildNg
+### buildNg <a name="buildNg"></a>
 #### parameter 
 1. Path to the angular project relative to workspace
 2. (Optional) Custom output directory.
@@ -273,7 +334,7 @@ Will build the angular project to output directory testOutput.
 
 ***
 
-### runClientNg
+### runClientNg <a name="runClientNg"></a>
 #### parameter 
 1. Path to the angular project from which the frontend server is to be started.
 2. Assertion information. Only needed for the console runner to check if the server was started properly.
@@ -288,7 +349,7 @@ path: The URL path on which is checked if the server is running
 If the tutorial should be tested on the console environment, you have to specify a port.
 ***
 
-### nextKatacodaStep
+### nextKatacodaStep <a name="nextKatacodaStep"></a>
 #### parameter
 1. The title of the step.
 2. An array of json objects with files, content, or images to be rendered within the katacoda step.
@@ -305,7 +366,7 @@ image: Path to an image to be displayed in the katacoda step.
 
 ***
 
-### adaptTemplatesCobiGen
+### adaptTemplatesCobiGen <a name="adaptTemplatesCobiGen"></a>
 #### parameter
 * No parameters
 #### example
@@ -313,7 +374,7 @@ adaptTemplatesCobiGen()
 
 ***
 
-### createDevon4ngProject
+### createDevon4ngProject <a name="createDevon4ngProject"></a>
 #### parameter 
 1. Name of the Project.
 2. Path to where the Project should be created (relative to workspace). Folder should exist.
@@ -329,3 +390,20 @@ Will create the angular project to the directory projects within the current wor
 This command also works if the devonfw IDE is not installed, but then you have to make sure that the Angular cli is installed.
 
 ***
+
+### addSetupScript <a name="addSetupScript"></a>
+#### parameter
+1. Path of the script (Linux). Relative to the playbook directory
+2. Path of the script (Windows). Relative to the playbook directory 
+
+#### example
+addSetupScript("assets/createProjectScript.sh", "assets/createProjectScript.ps1")
+
+***
+
+### openFile <a name="openFile"></a>
+#### parameter 
+1. Path of the file to be opened (relative path to the workspace directory)
+
+#### example 
+openFile("cobigenexample/core/src/main/java/com/example/application/cobigenexample/customermanagement/dataaccess/api/CustomerEntity.java")
